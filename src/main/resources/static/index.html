@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Notes App</title>
+
+    <!-- Bootstrap (small UI improvement) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="container mt-4">
+
+<h2 class="mb-3">My Notes</h2>
+
+<input type="text" id="title" class="form-control mb-2" placeholder="Enter title">
+
+<input type="text" id="content" class="form-control mb-2" placeholder="Enter content">
+
+<button class="btn btn-success mb-3" onclick="addNote()">Add Note</button>
+
+<h4>Notes List</h4>
+<ul id="notesList" class="list-group"></ul>
+
+<script>
+function loadNotes() {
+    fetch("http://localhost:8083/notes")
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("notesList");
+        list.innerHTML = "";
+        data.forEach(note => {
+            let li = document.createElement("li");
+            li.className = "list-group-item";
+            li.innerText = note.title + " - " + note.content;
+            list.appendChild(li);
+        });
+    });
+}
+
+function addNote() {
+    let title = document.getElementById("title").value;
+    let content = document.getElementById("content").value;
+
+    fetch("http://localhost:8083/notes", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ title, content })
+    })
+    .then(() => {
+        loadNotes();
+    });
+}
+
+loadNotes();
+</script>
+
+</body>
+</html>
